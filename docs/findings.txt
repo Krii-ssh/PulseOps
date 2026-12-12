@@ -46,7 +46,15 @@ Follow AGENTS.md strictly (routes -> controllers -> services -> repositories -> 
 
 Implement Phase 1 Backend Core:
 
-1. Models & Indexes:
+1. Models & Indexes:let's wire up the frontend now. first, add api modules in client/src/api/ for incidents, services, runbooks, and analytics using the existing client.js and extractApiError helper — check the backend routes so the request/response shapes match.
+
+then build DashboardPage.jsx in the same dark slate tailwind style:
+- top kpi cards (active incidents, open P1s, overall MTTR in mins, healthy services count)
+- a "Simulate Alert" button hitting POST /api/incidents/simulate that refreshes the dashboard and shows a quick status banner
+- severity breakdown + per-service reliability table (status pill, active count, avg MTTR)
+- recent active incidents list linking to /incidents
+
+also drop a small "Demo Credentials" box on LoginPage.jsx with the seeded admin and responder emails/passwords so reviewers can test quickly.
    - Complete `server/src/models/Runbook.js`: title, serviceId (ref Service, indexed), severityScope (enum P1/P2/P3/P4), summary, steps (markdown string), tags ([String]), createdBy (ref User), timestamps. Add text index on `{ title: 'text', summary: 'text', tags: 'text' }` and index on `{ serviceId: 1 }`.
    - Complete `server/src/models/Incident.js`: title, description, serviceId (ref Service, required), severity (enum P1/P2/P3/P4), status (enum OPEN, INVESTIGATING, MITIGATED, RESOLVED, default OPEN), assigneeId (ref User), reporterId (ref User), runbookId (ref Runbook), rootCause (String, required only when RESOLVED), resolvedAt (Date), resolutionMinutes (Number), and embedded `timeline` array (`[{ action, note, actorId (ref User), createdAt }]`).
    - Add compound indexes on Incident: `{ status: 1, severity: 1, createdAt: -1 }` and `{ serviceId: 1, status: 1, createdAt: -1 }`.

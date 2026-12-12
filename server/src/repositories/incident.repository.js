@@ -24,6 +24,8 @@ export const incidentRepository = {
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
+        .populate({ path: 'serviceId', select: 'name slug' })
+        .populate({ path: 'assigneeId', select: 'name email role' })
         .lean(),
       Incident.countDocuments(filter),
     ]);

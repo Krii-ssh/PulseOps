@@ -115,6 +115,28 @@ export default function LoginPage() {
           </button>
         </form>
 
+        {mode === 'login' && (
+          <aside className="mt-5 rounded-lg border border-slate-700 bg-slate-950/70 p-3.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+              Demo Credentials
+            </h3>
+            <div className="mt-2.5 space-y-2.5 text-xs">
+              <div>
+                <p className="font-medium text-slate-200">Admin</p>
+                <p className="mt-0.5 text-slate-400">
+                  admin@pulseops.dev <span className="text-slate-600">/</span> Password123!
+                </p>
+              </div>
+              <div>
+                <p className="font-medium text-slate-200">Responder</p>
+                <p className="mt-0.5 text-slate-400">
+                  responder@pulseops.dev <span className="text-slate-600">/</span> Password123!
+                </p>
+              </div>
+            </div>
+          </aside>
+        )}
+
         <div className="mt-6 text-center text-xs text-slate-400">
           {mode === 'login' ? (
             <>
