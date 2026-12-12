@@ -13,6 +13,14 @@ export const serviceRepository = {
     return Service.create(data);
   },
 
+  ensureSeedService(data) {
+    return Service.findOneAndUpdate(
+      { slug: data.slug },
+      { $setOnInsert: data },
+      { upsert: true, new: true }
+    ).lean();
+  },
+
   updateById(id, data) {
     return Service.findByIdAndUpdate(id, data, {
       new: true,

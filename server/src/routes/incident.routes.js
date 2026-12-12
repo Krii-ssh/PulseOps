@@ -10,6 +10,11 @@ const severitySchema = z.enum(['P1', 'P2', 'P3', 'P4']);
 const statusSchema = z.enum(['OPEN', 'INVESTIGATING', 'MITIGATED', 'RESOLVED']);
 
 router.use(authenticate);
+router.post(
+  '/simulate',
+  validate({ body: z.object({}).strict().default({}) }),
+  incidentController.simulate
+);
 router.get(
   '/',
   validate({

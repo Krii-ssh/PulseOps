@@ -6,16 +6,19 @@ vi.mock('../src/repositories/incident.repository.js', () => ({
     updateStatus: vi.fn(),
     getServiceHealthSignals: vi.fn(),
     create: vi.fn(),
+    findAll: vi.fn(),
   },
 }));
 vi.mock('../src/repositories/runbook.repository.js', () => ({
   runbookRepository: {
     findById: vi.fn(),
+    findAll: vi.fn(),
   },
 }));
 vi.mock('../src/repositories/service.repository.js', () => ({
   serviceRepository: {
     findById: vi.fn(),
+    findAll: vi.fn(),
     updateStatus: vi.fn(),
   },
 }));
@@ -203,5 +206,50 @@ describe('incident service state machine', () => {
       statusCode: 404,
       code: 'USER_NOT_FOUND',
     });
+  });
+
+  it('simulates a scenario with its service runbook, alert timeline, and health sync', async () => {
+    const service = { _id: 'service-id', slug: 'auth-gateway' };
+    const runbook = { _id: 'runbook-id', severityScope: 'P1' };
+    const createdIncident = { _id: 'simulated-incident', status: 'OPEN' };
+    serviceRepository.findAll.mockResolvedValue([service]);
+    runbookRepository.findAll.mockResolvedValue([runbook]);
+    incidentRepository.create.mockResolvedValue(createdIncident);
+    incidentRepository.getServiceHealthSignals.mockResolvedValue({
+      hasOpenP1: true,
+      hasDegradedIncident: true,
+    });
+
+    await expect(incidentService.simulate('reporter-id')).resolves.toBe(createdIncident);
+
+    expect(incidentRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'JWT Signature Verification Spike',
+        serviceId: service._id,
+        runbookId: runbook._id,
+        severity: 'P1',
+        status: 'OPEN',
+        reporterId: 'reporter-id',
+        timeline: [
+          expect.objectContaining({
+            action: 'AUTOMATED_ALERT',
+            note: expect.stringContaining('[AUTOMATED ALERT]'),
+            actorId: 'reporter-id',
+          }),
+        ],
+      })
+    );
+    expect(runbookRepository.findAll).toHaveBeenCalledWith({ serviceId: service._id });
+    expect(serviceRepository.updateStatus).toHaveBeenCalledWith(service._id, 'down');
+  });
+
+  it('returns a not-found error when there are no services to simulate', async () => {
+    serviceRepository.findAll.mockResolvedValue([]);
+
+    await expect(incidentService.simulate('reporter-id')).rejects.toMatchObject({
+      statusCode: 404,
+      code: 'SERVICE_NOT_FOUND',
+    });
+    expect(incidentRepository.create).not.toHaveBeenCalled();
   });
 });

@@ -16,4 +16,12 @@ export const userRepository = {
   create(data) {
     return User.create(data);
   },
+
+  ensureSeedUser(data) {
+    return User.findOneAndUpdate(
+      { email: data.email },
+      { $setOnInsert: data },
+      { upsert: true, new: true }
+    ).lean();
+  },
 };

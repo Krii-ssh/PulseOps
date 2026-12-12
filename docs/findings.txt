@@ -1,5 +1,10 @@
 Independent audit caught dangling Incident.runbookId on runbook deletion and unvalidated foreign keys; patched via incident.repository.js $unset and repository existence checks.
 
+What I Independently Verified: CodeZero's mocked repository tests passed (35/35), but running GET /api/analytics/summary against live MongoDB 7 threw MongoServerError 40600 due to a nested $facet inside mttr. Refactored to two top-level $facet branches (mttrOverall, mttrBySeverity), added a real MongoDB integration test against pulseops-test, and verified exact MTTR math (46.5 mins overall; P1: 52.5, P2: 40.5).
+
+
+
+
 Phase 0 is clean. Now close Antigravity and switch to **VS Code + Code0 (`frigga.code0`)** so every core feature commit, screenshot, and verification note comes directly from Code0.
 
 ---

@@ -11,6 +11,32 @@ const transitions = {
   RESOLVED: ['INVESTIGATING'],
 };
 
+const simulationScenarios = [
+  {
+    serviceSlug: 'auth-gateway',
+    title: 'JWT Signature Verification Spike',
+    description:
+      'Automated detection reports a sustained increase in JWT signature verification failures across production API requests.',
+    severity: 'P1',
+  },
+  {
+    serviceSlug: 'billing-worker',
+    title: 'Stripe Webhook Dead-Letter Queue Overflow',
+    description:
+      'The Stripe webhook dead-letter queue is approaching capacity after repeated delivery retries and elevated processing latency.',
+    severity: 'P2',
+  },
+  {
+    serviceSlug: 'telemetry-ingestor',
+    title: 'Kafka Consumer Lag > 50k',
+    description:
+      'Production telemetry consumers are more than 50,000 messages behind the latest Kafka offsets.',
+    severity: 'P2',
+  },
+];
+
+let simulationIndex = 0;
+
 async function syncServiceStatus(serviceId) {
   const signals = await incidentRepository.getServiceHealthSignals(serviceId);
   const status = signals.hasOpenP1
@@ -55,6 +81,44 @@ export const incidentService = {
       ],
     });
     await syncServiceStatus(data.serviceId);
+    return incident;
+  },
+
+  async simulate(reporterId) {
+    const services = await serviceRepository.findAll();
+    if (services.length === 0) {
+      throw new AppError('No services are available for incident simulation', 404, 'SERVICE_NOT_FOUND');
+    }
+
+    const scenarioIndex = simulationIndex++;
+    const scenario = simulationScenarios[scenarioIndex % simulationScenarios.length];
+    const service =
+      services.find((candidate) => candidate.slug === scenario.serviceSlug) ??
+      services[scenarioIndex % services.length];
+    const runbooks = await runbookRepository.findAll({ serviceId: service._id });
+    const runbook =
+      runbooks.find((candidate) => candidate.severityScope === scenario.severity) ??
+      runbooks.find((candidate) => !candidate.severityScope) ??
+      runbooks[0];
+    const alertNote = `[AUTOMATED ALERT] ${scenario.title}: ${scenario.description}`;
+    const incident = await incidentRepository.create({
+      title: scenario.title,
+      description: scenario.description,
+      serviceId: service._id,
+      severity: scenario.severity,
+      status: 'OPEN',
+      reporterId,
+      runbookId: runbook?._id ?? null,
+      timeline: [
+        {
+          action: 'AUTOMATED_ALERT',
+          note: alertNote,
+          actorId: reporterId,
+        },
+      ],
+    });
+
+    await syncServiceStatus(service._id);
     return incident;
   },
 

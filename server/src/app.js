@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
 import { AppError, errorHandler } from './middleware/errorHandler.js';
+import analyticsRoutes from './routes/analytics.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import incidentRoutes from './routes/incident.routes.js';
@@ -38,6 +39,7 @@ app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/runbooks', runbookRoutes);
 app.use('/api/incidents', incidentRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 app.use((req, _res, next) => {
   next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404, 'NOT_FOUND'));

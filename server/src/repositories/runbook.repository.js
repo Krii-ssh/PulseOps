@@ -16,6 +16,14 @@ export const runbookRepository = {
     return Runbook.create(data);
   },
 
+  upsertSeedRunbook(data) {
+    return Runbook.findOneAndUpdate(
+      { title: data.title, serviceId: data.serviceId },
+      { $set: data },
+      { upsert: true, new: true, runValidators: true }
+    ).lean();
+  },
+
   updateById(id, data) {
     return Runbook.findByIdAndUpdate(id, data, {
       new: true,

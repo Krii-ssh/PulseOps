@@ -2,11 +2,6 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-process.env.NODE_ENV = 'test';
-process.env.MONGODB_URI = 'mongodb://127.0.0.1/pulseops-test';
-process.env.JWT_SECRET = 'vitest-secret-that-is-long-enough';
-process.env.CLIENT_URL = 'http://localhost:5173';
-
 vi.mock('../src/services/service.service.js', () => ({
   serviceService: {
     list: vi.fn(),
@@ -31,12 +26,19 @@ vi.mock('../src/services/incident.service.js', () => ({
     updateStatus: vi.fn(),
     addTimelineEntry: vi.fn(),
     assign: vi.fn(),
+    simulate: vi.fn(),
+  },
+}));
+vi.mock('../src/services/analytics.service.js', () => ({
+  analyticsService: {
+    summary: vi.fn(),
   },
 }));
 
 const { default: app } = await import('../src/app.js');
 const { serviceService } = await import('../src/services/service.service.js');
 const { runbookService } = await import('../src/services/runbook.service.js');
+const { analyticsService } = await import('../src/services/analytics.service.js');
 
 const tokenFor = (role) =>
   jwt.sign({ sub: '000000000000000000000001', role }, process.env.JWT_SECRET);
@@ -50,6 +52,33 @@ describe('protected APIs', () => {
     await request(app).get('/api/services').expect(401);
     await request(app).get('/api/runbooks').expect(401);
     await request(app).get('/api/incidents').expect(401);
+    await request(app).get('/api/analytics/summary').expect(401);
+  });
+
+  it('returns the analytics summary to an authenticated user', async () => {
+    analyticsService.summary.mockResolvedValue({ countsByStatus: { OPEN: 1 } });
+
+    const response = await request(app)
+      .get('/api/analytics/summary')
+      .set('Authorization', `Bearer ${tokenFor('responder')}`)
+      .expect(200);
+
+    expect(response.body.summary).toEqual({ countsByStatus: { OPEN: 1 } });
+  });
+
+  it('protects and routes POST /api/incidents/simulate before incident ID routes', async () => {
+    await request(app).post('/api/incidents/simulate').expect(401);
+    const incident = { _id: 'simulated-incident', title: 'JWT Signature Verification Spike' };
+    const { incidentService } = await import('../src/services/incident.service.js');
+    incidentService.simulate.mockResolvedValue(incident);
+
+    const response = await request(app)
+      .post('/api/incidents/simulate')
+      .set('Authorization', `Bearer ${tokenFor('responder')}`)
+      .expect(201);
+
+    expect(response.body.incident).toEqual(incident);
+    expect(incidentService.simulate).toHaveBeenCalledWith('000000000000000000000001');
   });
 
   it('restricts service writes to admins', async () => {

@@ -37,6 +37,15 @@ export const incidentController = {
     }
   },
 
+  async simulate(req, res, next) {
+    try {
+      const incident = await incidentService.simulate(req.user.sub);
+      res.status(201).json({ incident });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async updateStatus(req, res, next) {
     try {
       const incident = await incidentService.updateStatus(

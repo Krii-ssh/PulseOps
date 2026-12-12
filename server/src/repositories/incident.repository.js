@@ -9,6 +9,8 @@ const incidentPopulations = [
   { path: 'timeline.actorId', select: 'name email role' },
 ];
 
+const activeStatuses = ['OPEN', 'INVESTIGATING', 'MITIGATED'];
+
 export const incidentRepository = {
   async findAll({ status, severity, serviceId, q, page, limit }) {
     const filter = {};
@@ -39,6 +41,103 @@ export const incidentRepository = {
 
   create(data) {
     return Incident.create(data);
+  },
+
+  upsertSeedIncident(data) {
+    return Incident.findOneAndUpdate(
+      { title: data.title, serviceId: data.serviceId },
+      { $set: data },
+      {
+        upsert: true,
+        new: true,
+        runValidators: true,
+        setDefaultsOnInsert: true,
+        timestamps: false,
+      }
+    ).lean();
+  },
+
+  getAnalytics() {
+    return Incident.aggregate([
+      {
+        $facet: {
+          countsByStatus: [
+            { $group: { _id: '$status', count: { $sum: 1 } } },
+          ],
+          activeBySeverity: [
+            { $match: { status: { $in: activeStatuses } } },
+            { $group: { _id: '$severity', count: { $sum: 1 } } },
+          ],
+          mttrOverall: [
+            {
+              $match: {
+                status: 'RESOLVED',
+                resolutionMinutes: { $type: 'number' },
+              },
+            },
+            { $group: { _id: null, averageMinutes: { $avg: '$resolutionMinutes' } } },
+          ],
+          mttrBySeverity: [
+            {
+              $match: {
+                status: 'RESOLVED',
+                resolutionMinutes: { $type: 'number' },
+              },
+            },
+            {
+              $group: {
+                _id: '$severity',
+                averageMinutes: { $avg: '$resolutionMinutes' },
+              },
+            },
+          ],
+          byService: [
+            {
+              $lookup: {
+                from: 'services',
+                localField: 'serviceId',
+                foreignField: '_id',
+                as: 'service',
+              },
+            },
+            { $unwind: '$service' },
+            {
+              $group: {
+                _id: '$service._id',
+                name: { $first: '$service.name' },
+                status: { $first: '$service.status' },
+                totalIncidents: { $sum: 1 },
+                activeIncidents: {
+                  $sum: { $cond: [{ $in: ['$status', activeStatuses] }, 1, 0] },
+                },
+                avgMttrMinutes: {
+                  $avg: {
+                    $cond: [
+                      {
+                        $and: [
+                          { $eq: ['$status', 'RESOLVED'] },
+                          { $isNumber: '$resolutionMinutes' },
+                        ],
+                      },
+                      '$resolutionMinutes',
+                      null,
+                    ],
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    ]);
+  },
+
+  findRecentActive(limit = 5) {
+    return Incident.find({ status: { $in: activeStatuses } })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .populate({ path: 'serviceId', select: 'name slug status' })
+      .lean();
   },
 
   updateStatus(id, expectedStatus, data, timelineEntry) {
