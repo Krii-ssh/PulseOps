@@ -39,32 +39,37 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-        <div className="mb-6 flex items-center gap-2.5">
-          <Activity className="h-6 w-6 text-cyan-400" />
-          <h1 className="text-xl font-semibold text-white">PulseOps</h1>
+    <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-4">
+      <div className="w-full max-w-md rounded-lg border border-zinc-800/80 bg-[#111113] p-6">
+        <div className="mb-5 flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800/80 bg-[#09090b]">
+            <Activity className="h-4 w-4 text-zinc-100" />
+          </span>
+          <h1 className="text-base font-semibold tracking-tight text-zinc-100">PulseOps</h1>
+          <span className="ml-auto rounded-md border border-zinc-800/80 bg-[#09090b] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+            SRE Console
+          </span>
         </div>
 
-        <h2 className="mb-1 text-lg font-medium text-slate-100">
+        <h2 className="mb-1 text-base font-medium text-zinc-100">
           {mode === 'login' ? 'Sign in to triage board' : 'Create responder account'}
         </h2>
-        <p className="mb-6 text-sm text-slate-400">
+        <p className="mb-5 text-xs text-zinc-400">
           {mode === 'login'
             ? 'Enter your credentials to access incidents and runbooks.'
             : 'Register a new responder account.'}
         </p>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-300">
+          <div className="mb-4 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === 'register' && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">Full Name</label>
+              <label className="mb-1 block text-xs font-medium text-zinc-300">Full Name</label>
               <input
                 type="text"
                 required
@@ -72,25 +77,25 @@ export default function LoginPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Jane Doe"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                className="w-full rounded-md border border-zinc-800/80 bg-[#09090b] px-3 py-1.5 text-sm text-zinc-100 placeholder-zinc-600 focus:border-zinc-600 focus:outline-none"
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">Email</label>
+            <label className="mb-1 block text-xs font-medium text-zinc-300">Email</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="responder@pulseops.dev"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+              className="w-full rounded-md border border-zinc-800/80 bg-[#09090b] px-3 py-1.5 text-sm text-zinc-100 placeholder-zinc-600 focus:border-zinc-600 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">Password</label>
+            <label className="mb-1 block text-xs font-medium text-zinc-300">Password</label>
             <input
               type="password"
               required
@@ -98,14 +103,14 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+              className="w-full rounded-md border border-zinc-800/80 bg-[#09090b] px-3 py-1.5 text-sm text-zinc-100 placeholder-zinc-600 focus:border-zinc-600 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-50"
+            className="w-full rounded-md bg-sky-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-sky-400 disabled:opacity-50"
           >
             {submitting
               ? 'Please wait...'
@@ -116,28 +121,28 @@ export default function LoginPage() {
         </form>
 
         {mode === 'login' && (
-          <aside className="mt-5 rounded-lg border border-slate-700 bg-slate-950/70 p-3.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+          <aside className="mt-5 rounded-md border border-zinc-800/80 bg-[#09090b] p-3">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Demo Credentials
             </h3>
-            <div className="mt-2.5 space-y-2.5 text-xs">
+            <div className="mt-2 space-y-2 text-xs">
               <div>
-                <p className="font-medium text-slate-200">Admin</p>
-                <p className="mt-0.5 text-slate-400">
-                  admin@pulseops.dev <span className="text-slate-600">/</span> Password123!
+                <p className="font-medium text-zinc-300">Admin</p>
+                <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
+                  admin@pulseops.dev <span className="text-zinc-600">/</span> Password123!
                 </p>
               </div>
               <div>
-                <p className="font-medium text-slate-200">Responder</p>
-                <p className="mt-0.5 text-slate-400">
-                  responder@pulseops.dev <span className="text-slate-600">/</span> Password123!
+                <p className="font-medium text-zinc-300">Responder</p>
+                <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
+                  responder@pulseops.dev <span className="text-zinc-600">/</span> Password123!
                 </p>
               </div>
             </div>
           </aside>
         )}
 
-        <div className="mt-6 text-center text-xs text-slate-400">
+        <div className="mt-5 text-center text-xs text-zinc-400">
           {mode === 'login' ? (
             <>
               Need an account?{' '}
@@ -147,7 +152,7 @@ export default function LoginPage() {
                   setMode('register');
                   setError('');
                 }}
-                className="font-medium text-cyan-400 hover:underline"
+                className="font-medium text-zinc-200 underline underline-offset-2 hover:text-white"
               >
                 Register
               </button>
@@ -161,7 +166,7 @@ export default function LoginPage() {
                   setMode('login');
                   setError('');
                 }}
-                className="font-medium text-cyan-400 hover:underline"
+                className="font-medium text-zinc-200 underline underline-offset-2 hover:text-white"
               >
                 Sign in
               </button>

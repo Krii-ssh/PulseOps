@@ -9,16 +9,23 @@ const ACTIVE_STATUSES = ['OPEN', 'INVESTIGATING', 'MITIGATED'];
 const SEVERITIES = ['P1', 'P2', 'P3', 'P4'];
 
 const severityStyles = {
-  P1: 'border-rose-500/30 bg-rose-500/10 text-rose-300',
-  P2: 'border-orange-500/30 bg-orange-500/10 text-orange-300',
-  P3: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
-  P4: 'border-slate-600 bg-slate-800 text-slate-300',
+  P1: 'border-red-500/30 bg-red-500/10 text-red-400',
+  P2: 'border-orange-500/30 bg-orange-500/10 text-orange-400',
+  P3: 'border-amber-500/30 bg-amber-500/10 text-amber-400',
+  P4: 'border-sky-500/30 bg-sky-500/10 text-sky-400',
 };
 
-const statusStyles = {
-  healthy: 'bg-emerald-500/10 text-emerald-300',
-  degraded: 'bg-amber-500/10 text-amber-300',
-  down: 'bg-rose-500/10 text-rose-300',
+const healthDotStyles = {
+  healthy: 'bg-emerald-400',
+  degraded: 'bg-amber-400',
+  down: 'bg-red-400',
+};
+
+const incidentDotStyles = {
+  OPEN: 'bg-red-400',
+  INVESTIGATING: 'bg-amber-400',
+  MITIGATED: 'bg-sky-400',
+  RESOLVED: 'bg-emerald-400',
 };
 
 function formatMinutes(minutes) {
@@ -34,17 +41,19 @@ function formatDate(date) {
   });
 }
 
-function KpiCard({ label, value, detail, icon: Icon, tone }) {
+function KpiCard({ label, value, detail, icon: Icon }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-      <div className="flex items-start justify-between">
-        <p className="text-sm font-medium text-slate-400">{label}</p>
-        <span className={`rounded-lg p-2 ${tone}`}>
-          <Icon className="h-4 w-4" />
+    <div className="rounded-lg border border-zinc-800/80 bg-[#111113] p-4">
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">{label}</p>
+        <span className="rounded-md border border-zinc-800/80 bg-[#09090b] p-1.5 text-zinc-400">
+          <Icon className="h-3.5 w-3.5" />
         </span>
       </div>
-      <p className="mt-4 text-3xl font-semibold tracking-tight text-white">{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{detail}</p>
+      <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-zinc-100">
+        {value}
+      </p>
+      <p className="mt-1 text-xs text-zinc-500">{detail}</p>
     </div>
   );
 }
@@ -100,19 +109,19 @@ export default function DashboardPage() {
   const healthyServices = summary?.byService.filter((service) => service.status === 'healthy').length ?? 0;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-7">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto max-w-7xl space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Operations overview</h1>
-          <p className="mt-1 text-sm text-slate-400">Live incident and service reliability summary.</p>
+          <h1 className="text-lg font-semibold tracking-tight text-zinc-100">Operations overview</h1>
+          <p className="mt-0.5 text-xs text-zinc-500">Live incident and service reliability summary.</p>
         </div>
         <button
           type="button"
           onClick={handleSimulate}
           disabled={simulating || loading}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {simulating ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Radio className="h-4 w-4" />}
+          {simulating ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Radio className="h-3.5 w-3.5" />}
           {simulating ? 'Simulating…' : 'Simulate Alert'}
         </button>
       </div>
@@ -120,7 +129,7 @@ export default function DashboardPage() {
       {banner && (
         <div
           role="status"
-          className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+          className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300"
         >
           {banner.message}
         </div>
@@ -128,33 +137,31 @@ export default function DashboardPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+          className="rounded-md border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300"
         >
           {error}
         </div>
       )}
 
       {loading && !summary ? (
-        <div className="flex items-center gap-2 py-12 text-sm text-slate-400">
+        <div className="flex items-center gap-2 py-12 text-xs text-zinc-500">
           <LoaderCircle className="h-4 w-4 animate-spin" />
           Loading dashboard…
         </div>
       ) : summary ? (
         <>
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard
               label="Active incidents"
               value={activeCount}
               detail="Open, investigating, or mitigated"
               icon={Activity}
-              tone="bg-cyan-500/10 text-cyan-300"
             />
             <KpiCard
               label="Open P1s"
               value={openP1Count}
               detail="Awaiting investigation"
               icon={AlertTriangle}
-              tone="bg-rose-500/10 text-rose-300"
             />
             <KpiCard
               label="Overall MTTR"
@@ -163,71 +170,70 @@ export default function DashboardPage() {
                 : `${formatMinutes(summary.mttr.overallAverageMinutes)} min`}
               detail="Average resolution time"
               icon={Clock3}
-              tone="bg-violet-500/10 text-violet-300"
             />
             <KpiCard
               label="Healthy services"
               value={`${healthyServices}/${summary.byService.length}`}
               detail="Currently reporting healthy"
               icon={CheckCircle2}
-              tone="bg-emerald-500/10 text-emerald-300"
             />
           </section>
 
-          <section className="grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <div className="rounded-xl border border-slate-800 bg-slate-900">
-              <div className="border-b border-slate-800 px-5 py-4">
-                <h2 className="font-semibold text-white">Active incidents by severity</h2>
-                <p className="mt-1 text-xs text-slate-500">Includes open, investigating, and mitigated incidents.</p>
+          <section className="grid gap-4 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <div className="rounded-lg border border-zinc-800/80 bg-[#111113]">
+              <div className="border-b border-zinc-800/80 px-4 py-3">
+                <h2 className="text-sm font-semibold text-zinc-100">Active incidents by severity</h2>
+                <p className="mt-0.5 text-xs text-zinc-500">Includes open, investigating, and mitigated incidents.</p>
               </div>
-              <div className="grid grid-cols-2 gap-3 p-5">
+              <div className="grid grid-cols-2 gap-2.5 p-4">
                 {SEVERITIES.map((severity) => (
-                  <div key={severity} className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-                    <span className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-semibold ${severityStyles[severity]}`}>
+                  <div key={severity} className="rounded-md border border-zinc-800/80 bg-[#09090b] p-3">
+                    <span className={`inline-flex rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${severityStyles[severity]}`}>
                       {severity}
                     </span>
-                    <p className="mt-3 text-2xl font-semibold text-white">
+                    <p className="mt-2.5 font-mono text-xl font-semibold tabular-nums text-zinc-100">
                       {summary.activeBySeverity[severity] || 0}
                     </p>
-                    <p className="text-xs text-slate-500">active</p>
+                    <p className="text-[11px] text-zinc-500">active</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
-              <div className="border-b border-slate-800 px-5 py-4">
-                <h2 className="font-semibold text-white">Service reliability</h2>
-                <p className="mt-1 text-xs text-slate-500">Current health and incident resolution performance.</p>
+            <div className="overflow-hidden rounded-lg border border-zinc-800/80 bg-[#111113]">
+              <div className="border-b border-zinc-800/80 px-4 py-3">
+                <h2 className="text-sm font-semibold text-zinc-100">Service reliability</h2>
+                <p className="mt-0.5 text-xs text-zinc-500">Current health and incident resolution performance.</p>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="text-xs uppercase tracking-wide text-slate-500">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-zinc-800/80 bg-[#09090b] text-[11px] uppercase tracking-wider text-zinc-500">
                     <tr>
-                      <th className="px-5 py-3 font-medium">Service</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 text-right font-medium">Active</th>
-                      <th className="px-5 py-3 text-right font-medium">Avg MTTR</th>
+                      <th className="px-4 py-2.5 font-medium">Service</th>
+                      <th className="px-3 py-2.5 font-medium">Status</th>
+                      <th className="px-3 py-2.5 text-right font-medium">Active</th>
+                      <th className="px-4 py-2.5 text-right font-medium">Avg MTTR</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800">
+                  <tbody className="divide-y divide-zinc-800/80">
                     {summary.byService.map((service) => (
-                      <tr key={service.serviceId}>
-                        <td className="whitespace-nowrap px-5 py-3.5 font-medium text-slate-200">{service.name}</td>
-                        <td className="px-4 py-3.5">
-                          <span className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${statusStyles[service.status] || statusStyles.healthy}`}>
+                      <tr key={service.serviceId} className="transition-colors hover:bg-zinc-900/60">
+                        <td className="whitespace-nowrap px-4 py-2.5 font-medium text-zinc-200">{service.name}</td>
+                        <td className="px-3 py-2.5">
+                          <span className="inline-flex items-center gap-1.5 capitalize text-zinc-300">
+                            <span className={`h-1.5 w-1.5 rounded-full ${healthDotStyles[service.status] || healthDotStyles.healthy}`} />
                             {service.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 text-right tabular-nums text-slate-300">{service.activeIncidents}</td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums text-slate-400">
+                        <td className="px-3 py-2.5 text-right font-mono tabular-nums text-zinc-300">{service.activeIncidents}</td>
+                        <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums text-zinc-400">
                           {service.avgMttrMinutes == null ? '—' : `${formatMinutes(service.avgMttrMinutes)} min`}
                         </td>
                       </tr>
                     ))}
                     {summary.byService.length === 0 && (
                       <tr>
-                        <td colSpan="4" className="px-5 py-8 text-center text-sm text-slate-500">No services available.</td>
+                        <td colSpan="4" className="px-4 py-8 text-center text-xs text-zinc-500">No services available.</td>
                       </tr>
                     )}
                   </tbody>
@@ -236,41 +242,51 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+          <section className="overflow-hidden rounded-lg border border-zinc-800/80 bg-[#111113]">
+            <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-3">
               <div>
-                <h2 className="font-semibold text-white">Recent active incidents</h2>
-                <p className="mt-1 text-xs text-slate-500">Latest incidents requiring attention.</p>
+                <h2 className="text-sm font-semibold text-zinc-100">Recent active incidents</h2>
+                <p className="mt-0.5 text-xs text-zinc-500">Latest incidents requiring attention.</p>
               </div>
-              <Link to="/incidents" className="text-sm font-medium text-cyan-400 hover:text-cyan-300">
+              <Link to="/incidents" className="text-xs font-medium text-zinc-300 underline underline-offset-2 hover:text-zinc-100">
                 View all
               </Link>
             </div>
-            <div className="divide-y divide-slate-800">
+            <div className="divide-y divide-zinc-800/80">
               {summary.recentIncidents.map((incident) => (
                 <Link
                   key={incident._id}
                   to="/incidents"
-                  className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-slate-800/40 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-zinc-900/60 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex min-w-0 items-start gap-3">
-                    <span className={`mt-0.5 shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold ${severityStyles[incident.severity] || severityStyles.P4}`}>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${severityStyles[incident.severity] || severityStyles.P4}`}>
                       {incident.severity}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-200">{incident.title}</p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {incident.serviceId?.name || 'Unknown service'} · {incident.status.toLowerCase()}
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-medium text-zinc-200">{incident.title}</p>
+                        <span className="hidden font-mono text-[11px] text-zinc-600 sm:inline">
+                          {incident._id?.slice(-6)}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 flex items-center gap-2 text-xs text-zinc-500">
+                        <span>{incident.serviceId?.name || 'Unknown service'}</span>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1.5 capitalize text-zinc-400">
+                          <span className={`h-1.5 w-1.5 rounded-full ${incidentDotStyles[incident.status] || 'bg-zinc-500'}`} />
+                          {incident.status.toLowerCase()}
+                        </span>
                       </p>
                     </div>
                   </div>
-                  <time className="shrink-0 pl-10 text-xs text-slate-500 sm:pl-0" dateTime={incident.createdAt}>
+                  <time className="shrink-0 pl-9 font-mono text-[11px] tabular-nums text-zinc-500 sm:pl-0" dateTime={incident.createdAt}>
                     {formatDate(incident.createdAt)}
                   </time>
                 </Link>
               ))}
               {summary.recentIncidents.length === 0 && (
-                <p className="px-5 py-8 text-center text-sm text-slate-500">No active incidents. All clear.</p>
+                <p className="px-4 py-8 text-center text-xs text-zinc-500">No active incidents. All clear.</p>
               )}
             </div>
           </section>
