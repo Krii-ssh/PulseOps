@@ -202,6 +202,7 @@ npm run test:server
 
 | Screen | Capture |
 | --- | --- |
+| **Pre-Login SRE Showcase** (Split-hero auth, click-to-fill demo credentials & alert-routing topology) | ![Pre-Login SRE Showcase](docs/screenshots/00-login.png) |
 | **Operations Overview** (`Simulate Alert`, `$facet` MTTR, Severity Matrix & Service Reliability) | ![Operations Overview](docs/screenshots/01-dashboard.png) |
 | **Incidents Triage Queue & Slide-Over Drawer** (State transitions, linked runbook & timeline) | ![Incidents Triage Drawer](docs/screenshots/02-incident-drawer.png) |
 | **Runbooks Explorer** (Service filter, `$text` search, severity scope & procedure) | ![Runbooks Explorer](docs/screenshots/03-runbooks-services.png) |
