@@ -7,6 +7,9 @@ import { env } from './config/env.js';
 import { AppError, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import incidentRoutes from './routes/incident.routes.js';
+import runbookRoutes from './routes/runbook.routes.js';
+import serviceRoutes from './routes/service.routes.js';
 
 const app = express();
 
@@ -32,6 +35,9 @@ const authLimiter = rateLimit({
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/services', serviceRoutes);
+app.use('/api/runbooks', runbookRoutes);
+app.use('/api/incidents', incidentRoutes);
 
 app.use((req, _res, next) => {
   next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404, 'NOT_FOUND'));

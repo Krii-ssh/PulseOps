@@ -1,0 +1,169 @@
+Independent audit caught dangling Incident.runbookId on runbook deletion and unvalidated foreign keys; patched via incident.repository.js $unset and repository existence checks.
+
+Phase 0 is clean. Now close Antigravity and switch to **VS Code + Code0 (`frigga.code0`)** so every core feature commit, screenshot, and verification note comes directly from Code0.
+
+---
+
+### Pre-Flight (5 Minutes — Do This Before Activity 1)
+
+1. **Smoke-test the scaffold live** in your WSL terminal at `/home/jangi/projects/cloudd`:
+```bash
+docker compose up -d mongo
+npm run seed
+npm run dev
+
+```
+
+
+Open `http://localhost:5173`, log in with the seeded credentials from `server/src/scripts/seed.js`, and confirm the sidebar loads with zero console errors.
+2. **Launch VS Code from the same WSL terminal** (not the Windows Start menu) so Code0 inherits your `PATH` and detects your installed coding CLI (`claude`, Copilot CLI, etc.):
+```bash
+code /home/jangi/projects/cloudd
+
+```
+
+
+3. **Initialize Code0 on `main**`: Sign into Code0, add the repo via `+`, let it finish indexing `main`, verify **Code Graph** renders your layered files, and confirm your agent CLI shows up in the chat header.
+4. **Take Screenshot #1** (Code0 Code Graph / workspace indexed) and save it in a `docs/screenshots/` folder as you go.
+
+---
+
+### The 4 Code0 Build Activities (1 Atomic Commit Each)
+
+Run these sequentially. After each activity, **test the endpoints/UI yourself**, catch or refine at least one concrete detail before committing, and jot 3 lines in a scratchpad (*what Code0 generated -> what you manually verified/changed -> final outcome*) for your README.
+
+#### Activity 1: Services, Runbooks & Incident State Machine (Use `Planned Mode`)
+
+Switch Code0 to **Planned Mode** so it outputs a multi-file plan before editing anything. Paste:
+
+```text
+Follow AGENTS.md strictly (routes -> controllers -> services -> repositories -> models, Zod validation using req.validated, AppError + centralized errorHandler, ES Modules).
+
+Implement Phase 1 Backend Core:
+
+1. Models & Indexes:
+   - Complete `server/src/models/Runbook.js`: title, serviceId (ref Service, indexed), severityScope (enum P1/P2/P3/P4), summary, steps (markdown string), tags ([String]), createdBy (ref User), timestamps. Add text index on `{ title: 'text', summary: 'text', tags: 'text' }` and index on `{ serviceId: 1 }`.
+   - Complete `server/src/models/Incident.js`: title, description, serviceId (ref Service, required), severity (enum P1/P2/P3/P4), status (enum OPEN, INVESTIGATING, MITIGATED, RESOLVED, default OPEN), assigneeId (ref User), reporterId (ref User), runbookId (ref Runbook), rootCause (String, required only when RESOLVED), resolvedAt (Date), resolutionMinutes (Number), and embedded `timeline` array (`[{ action, note, actorId (ref User), createdAt }]`).
+   - Add compound indexes on Incident: `{ status: 1, severity: 1, createdAt: -1 }` and `{ serviceId: 1, status: 1, createdAt: -1 }`.
+
+2. Strict Incident State Machine (in `incident.service.js`):
+   - Allowed transitions only:
+     - OPEN -> INVESTIGATING | MITIGATED
+     - INVESTIGATING -> MITIGATED | RESOLVED
+     - MITIGATED -> RESOLVED | INVESTIGATING
+     - RESOLVED -> INVESTIGATING (reopen; clears resolvedAt & resolutionMinutes)
+   - Reject invalid transitions with HTTP 400 (`INVALID_STATE_TRANSITION`).
+   - Transitioning to RESOLVED MUST require a non-empty `rootCause` (else 400), automatically set `resolvedAt`, compute `resolutionMinutes`, and append a timeline entry.
+   - Automatically sync the parent `Service.status` (`down` if any open/investigating P1, `degraded` if open/investigating P2-P4 or mitigated, `healthy` if none active).
+
+3. Layered CRUD APIs (protected by `authenticate` middleware):
+   - `/api/services`: GET (list with status/tier filter), POST (admin only via authorize), PATCH `/:id` (admin only).
+   - `/api/runbooks`: GET (filter by serviceId or search query `q`), GET `/:id`, POST, PATCH `/:id`, DELETE `/:id` (admin only).
+   - `/api/incidents`: GET (filter by status, severity, serviceId, search `q`, paginated with `page` & `limit`), GET `/:id` (populated service, reporter, assignee, runbook, timeline.actorId), POST (creates incident + initial timeline entry + syncs service status), PATCH `/:id/status` (runs state machine), POST `/:id/timeline` (adds comment/update note), PATCH `/:id/assign` (assigns responder).
+
+Mount all new routes in `server/src/app.js`. Present the implementation plan first without editing files until I approve.
+
+```
+
+* **What to verify before approving the plan:** Check that Zod query params (`page`, `limit`) use `z.coerce.number().int().min(1).default(...)` (since Express query params arrive as strings), and verify `DELETE /api/runbooks/:id` handles referenced incidents cleanly (e.g., unsets `runbookId` or blocks deletion).
+* **Commit:** `feat(backend): add services, runbooks, and incident state machine APIs`
+
+---
+
+#### Activity 2: MongoDB Aggregation Analytics + One-Click "Simulate Alert" (Use `Planned Mode`)
+
+```text
+Follow AGENTS.md strictly. Implement Phase 2 Analytics & Demo Simulation:
+
+1. `GET /api/analytics/summary` (protected):
+   - Use MongoDB Aggregation Pipelines in `incident.repository.js` (NOT JS array loops in memory) with `$facet` to compute in one query:
+     - `countsByStatus`: counts for OPEN, INVESTIGATING, MITIGATED, RESOLVED
+     - `activeBySeverity`: open/investigating/mitigated counts grouped by P1/P2/P3/P4
+     - `mttr`: overall average `resolutionMinutes` across RESOLVED incidents + average MTTR grouped by severity
+     - `byService`: `$lookup` against `services` showing total incidents, active incidents, and avg MTTR per service
+   - Also return `recentIncidents` (5 most recent active incidents).
+
+2. `POST /api/incidents/simulate` (protected):
+   - Generates a realistic synthetic production incident for an existing service (rotating through realistic scenarios like "JWT Signature Verification Spike", "Stripe Webhook Dead-Letter Queue Overflow", "Kafka Consumer Lag > 50k"), attaches a matching Runbook if one exists for that service, logs an initial `[AUTOMATED ALERT]` timeline entry, and updates the service health status.
+
+3. Update `server/src/scripts/seed.js`:
+   - Keep it idempotent. Seed 3 services, 3 detailed markdown runbooks (1 per service), and 8 realistic incidents across all statuses (4 RESOLVED with realistic `createdAt`/`resolvedAt`/`resolutionMinutes` and `rootCause` so MTTR charts are immediately populated, plus 4 active across OPEN/INVESTIGATING/MITIGATED).
+
+Present the plan first for my review.
+
+```
+
+* **What to verify manually:** Run `npm run seed`, hit `GET /api/analytics/summary` via curl/Thunder Client, and hand-check the MTTR average against the seeded resolved incidents to verify the `$avg` aggregation handles empty/null `resolutionMinutes` without returning `NaN`.
+* **Commit:** `feat(analytics): add MongoDB aggregation MTTR metrics, alert simulator, and rich seed data`
+
+---
+
+#### Activity 3: React Frontend Triage Board, Drawer & Analytics UI (Use `Code Graph` + `Planned Mode`)
+
+Before pasting, open **Code Graph** / **Feature Mapping** on the backend routes so Code0 pulls the exact API contract, then paste:
+
+```text
+Inspect the existing Express routes, Zod schemas, and `client/src/api/client.js` so every request payload and response shape matches the backend exactly.
+
+Build the complete React frontend in `/client` using Tailwind CSS v4 and Lucide React icons (clean dark slate SRE/DevOps aesthetic, high information density, no bloated third-party UI kits):
+
+1. API service modules in `client/src/api/`: `incidents.api.js`, `services.api.js`, `runbooks.api.js`, `analytics.api.js`.
+2. `DashboardPage.jsx`:
+   - Top KPI cards: Active Incidents, Critical (P1) Open, Overall MTTR (mins), Healthy Services ratio.
+   - Prominent "Simulate Alert" button (calls `POST /api/incidents/simulate`, shows toast/banner, refreshes metrics immediately).
+   - Severity distribution bar breakdown + Per-Service reliability table (status pill, active count, avg MTTR).
+   - Recent Active Incidents list linking directly to the incident detail view.
+3. `IncidentsPage.jsx`:
+   - Filter bar (Status, Severity, Service, keyword search) + pagination controls + "New Incident" modal.
+   - Clean triage table with severity badges (P1 red, P2 orange, P3 amber, P4 blue), status pills, service name, assignee, and age.
+   - Slide-over detail drawer (or detail view) for the selected incident showing:
+     - Valid next-state transition buttons only (matching backend state machine).
+     - Inline required Root Cause (RCA) textarea when clicking "Resolve" (surfaces backend validation error cleanly if empty).
+     - Linked Runbook preview collapsible card.
+     - Chronological timeline feed + form to post a new investigation update note.
+4. `ServicesPage.jsx`: Service catalog cards showing tier, owner team, live health badge (`healthy`/`degraded`/`down`), and admin-only "Add Service" modal.
+5. `RunbooksPage.jsx`: Searchable runbook library filtered by service, with a clean detail reader and "Create Runbook" modal.
+6. Polish `LoginPage.jsx`: Add a subtle "Demo Credentials" helper box showing the seeded admin and responder accounts for 1-click evaluator testing.
+7. Ensure every page handles loading skeletons, empty states, and normalized API error banners via `extractApiError`.
+
+Show the plan first before editing files.
+
+```
+
+* **What to verify manually:** Click through the entire lifecycle in the browser (`Simulate Alert` -> `Investigate` -> add timeline note -> try resolving with blank RCA -> verify inline error -> enter RCA -> `Resolve` -> confirm service flips back to `healthy` and Dashboard MTTR updates). Grab app screenshots here.
+* **Commit:** `feat(client): build SRE dashboard, incident triage drawer, services, and runbooks UI`
+
+---
+
+#### Activity 4: Integration Test Suite & Bug/Edge-Case Audit (Use Chat / `Auto Mode` + `Git Tree`)
+
+```text
+Build a comprehensive backend integration test suite using Vitest + Supertest under `server/tests/`:
+
+1. Configure tests to run against a dedicated isolated MongoDB test database (e.g., `pulseops_test` derived from `MONGODB_URI`, dropping collections between test files so dev data is never wiped).
+2. Write test suites covering:
+   - `auth.test.js`: register, duplicate email -> 409, login, invalid password -> 401, `/api/auth/me` with and without Bearer token.
+   - `incidents.test.js`:
+     - Create incident -> syncs service status to `down`/`degraded`.
+     - Valid state transitions (`OPEN -> INVESTIGATING -> RESOLVED` with `rootCause` sets `resolvedAt` and `resolutionMinutes`).
+     - Invalid state transition (`OPEN -> RESOLVED` directly) -> 400 `INVALID_STATE_TRANSITION`.
+     - Resolving without `rootCause` -> 400.
+     - Invalid MongoDB ObjectId (`GET /api/incidents/not-an-id`) -> 400 (verifying `CastError` mapping, not 500).
+     - Role guard check: responder attempting admin-only `POST /api/services` -> 403.
+   - `analytics.test.js`: verifies `GET /api/analytics/summary` aggregation counts and MTTR average match exact seeded fixtures.
+3. Run `npm run test:server`, fix any real bugs exposed in the backend middleware/controllers/services, and summarize every failure found and fixed.
+
+```
+
+* **Why this shines in your README:** Every real bug Supertest catches (like `ObjectId` casting, `z.coerce` pagination bugs, or Express 5 error forwarding) becomes your strongest **"Debugging & Independent Verification"** entry for Code0.
+* **Commit:** `test(server): add Vitest and Supertest integration suite for auth, incidents, and analytics`
+
+---
+
+### Keep a 60-Second Log After Each Activity
+
+Right after each commit, save one screenshot and 3 bullet notes in a scratch file:
+
+* **Code0 mode/feature used** (`Planned Mode`, `Code Graph`, `Git Tree`, `Auto Mode`)
+* **1 thing Code0 got right + 1 thing you caught, questioned, or changed manually** (this directly hits the 15% AI usage + 5% independent understanding criteria)
+* **Any honest friction with Code0** (indexing speed, context misses, CLI latency) for a crisp **"Code0 Product Observations"** section at the end of your README.
