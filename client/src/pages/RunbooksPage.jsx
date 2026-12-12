@@ -5,7 +5,6 @@ import {
   LoaderCircle,
   Plus,
   Search,
-  ShieldAlert,
   Trash2,
   X,
 } from 'lucide-react';
@@ -60,8 +59,8 @@ function RunbookModal({ services, onClose, onCreated }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="create-runbook-title" className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[var(--r-lg)] border border-[var(--p-hairline)] bg-[#1f2725]">
-        <div className="sticky top-0 flex items-center justify-between border-b border-[var(--p-hairline)] bg-[#1f2725] px-4 py-3.5">
+      <section role="dialog" aria-modal="true" aria-labelledby="create-runbook-title" className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[var(--r-md)] border border-[var(--p-hairline)] bg-[#1f2725]">
+        <div className="sticky top-0 flex items-center justify-between border-b border-[var(--p-hairline)] bg-[#1f2725] px-5 py-4">
           <div>
             <h2 id="create-runbook-title" className="text-sm font-semibold text-[#e3e2da]">Create runbook</h2>
             <p className="mt-0.5 text-xs text-[#8e948d]">Add operational guidance for a service.</p>
@@ -70,13 +69,13 @@ function RunbookModal({ services, onClose, onCreated }) {
             <X className="h-4 w-4" />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-3.5 p-4">
+        <form onSubmit={handleSubmit} className="space-y-4 p-5">
           {error && <p role="alert" className="rounded-[var(--r-sm)] border border-red-500/35 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</p>}
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-[#e3e2da]">Title</span>
             <input required maxLength={200} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="h-10 w-full rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-3 text-sm text-[#e3e2da] outline-none focus:border-[#9fc7b8]" />
           </label>
-          <div className="grid gap-3.5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-[#e3e2da]">Service</span>
               <select required value={form.serviceId} onChange={(event) => setForm({ ...form, serviceId: event.target.value })} className="h-10 w-full rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-3 text-sm text-[#e3e2da] outline-none focus:border-[#9fc7b8]">
@@ -104,9 +103,9 @@ function RunbookModal({ services, onClose, onCreated }) {
             <span className="mb-1 block text-xs font-medium text-[#e3e2da]">Tags <span className="text-[#8e948d]">(comma-separated)</span></span>
             <input value={form.tags} onChange={(event) => setForm({ ...form, tags: event.target.value })} placeholder="database, latency, recovery" className="h-10 w-full rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-3 text-sm text-[#e3e2da] placeholder-[#8e948d]/60 outline-none focus:border-[#9fc7b8]" />
           </label>
-          <div className="flex justify-end gap-2 border-t border-[var(--p-hairline)] pt-3.5">
-            <button type="button" onClick={onClose} className="sre-btn-secondary min-h-10 rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-3.5 py-1.5 text-xs font-medium text-[#e3e2da]">Cancel</button>
-            <button type="submit" disabled={submitting || services.length === 0} className="sre-btn-primary inline-flex min-h-10 items-center gap-2 rounded-[var(--r-sm)] bg-[#9fc7b8] px-3.5 py-1.5 text-xs font-semibold text-[#161c1a] disabled:opacity-50">
+          <div className="flex justify-end gap-2 border-t border-[var(--p-hairline)] pt-4">
+            <button type="button" onClick={onClose} className="sre-btn-secondary min-h-10 rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-4 py-1.5 text-xs font-medium text-[#e3e2da]">Cancel</button>
+            <button type="submit" disabled={submitting || services.length === 0} className="sre-btn-primary inline-flex min-h-10 items-center gap-2 rounded-[var(--r-sm)] bg-[#9fc7b8] px-4 py-1.5 text-xs font-semibold text-[#161c1a] disabled:opacity-50">
               {submitting && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
               Create runbook
             </button>
@@ -210,11 +209,15 @@ export default function RunbooksPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-medium tracking-[-0.025em] text-[#e3e2da]">Runbooks</h1>
-          <p className="mt-0.5 text-xs text-[#8e948d]">Operational playbooks for responding to service incidents.</p>
+          <h1 className="text-2xl font-medium tracking-[-0.03em] text-[#e3e2da]">Runbooks</h1>
+          {!loading && !error && (
+            <p className="mt-1 font-mono text-xs tabular-nums text-[#8e948d]">
+              {runbooks.length} playbook{runbooks.length === 1 ? '' : 's'} · {services.length} services covered
+            </p>
+          )}
         </div>
         {isAdmin && (
           <button type="button" onClick={() => setShowCreate(true)} disabled={!services.length} className="sre-btn-primary inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[var(--r-sm)] bg-[#9fc7b8] px-4 py-2 text-xs font-semibold text-[#161c1a] disabled:opacity-50 sm:min-h-9">
@@ -224,101 +227,107 @@ export default function RunbooksPage() {
         )}
       </div>
 
-      {servicesError && <p role="alert" className="rounded-[var(--r-sm)] border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">Unable to load services: {servicesError}</p>}
-      {error && <div role="alert" className="flex items-start justify-between gap-4 rounded-[var(--r-sm)] border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+      {servicesError && <p role="alert" className="rounded-[var(--r-sm)] border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-red-300">Unable to load services: {servicesError}</p>}
+      {error && <div role="alert" className="flex items-start justify-between gap-4 rounded-[var(--r-sm)] border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-red-300">
         <span>{error}</span>
         <button type="button" onClick={loadRunbooks} className="shrink-0 font-medium text-red-200 underline underline-offset-2">Retry</button>
       </div>}
 
-      <form onSubmit={applySearch} className="grid gap-2.5 rounded-[var(--r-lg)] border border-[var(--p-hairline)] bg-[#1f2725] p-3 sm:grid-cols-[minmax(220px,1fr)_minmax(200px,0.7fr)_auto]">
-        <label className="relative">
-          <span className="sr-only">Search runbooks</span>
-          <Search className="pointer-events-none absolute left-2.5 top-3 h-3.5 w-3.5 text-[#8e948d] sm:top-2.5" />
-          <input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Search title, summary, or tags…" className="h-10 w-full rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] pl-8 pr-3 text-xs text-[#e3e2da] placeholder-[#8e948d]/60 outline-none focus:border-[#9fc7b8] sm:h-9" />
-        </label>
-        <label>
-          <span className="sr-only">Filter by service</span>
-          <select aria-label="Filter by service" value={filters.serviceId} onChange={(event) => setFilters({ ...filters, serviceId: event.target.value })} disabled={servicesLoading} className="h-10 w-full rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-2.5 text-xs text-[#e3e2da] outline-none focus:border-[#9fc7b8] disabled:opacity-60 sm:h-9">
-            <option value="">{servicesLoading ? 'Loading services…' : 'All services'}</option>
-            {services.map((service) => <option key={service._id} value={service._id}>{service.name}</option>)}
-          </select>
-        </label>
-        <button type="submit" className="sre-btn-secondary h-10 rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-3.5 text-xs font-medium text-[#e3e2da] sm:h-9">Search</button>
-      </form>
+      {/* Unified Runbook Explorer container */}
+      <section className="overflow-hidden rounded-[var(--r-md)] border border-[var(--p-hairline)] bg-[#1f2725]">
+        <form onSubmit={applySearch} className="grid gap-2.5 border-b border-[var(--p-hairline)] bg-[#161c1a]/50 p-3 sm:grid-cols-[minmax(220px,1fr)_minmax(200px,0.7fr)_auto]">
+          <label className="relative">
+            <span className="sr-only">Search runbooks</span>
+            <Search className="pointer-events-none absolute left-2.5 top-3 h-3.5 w-3.5 text-[#8e948d] sm:top-2.5" />
+            <input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Search title, summary, or tags…" className="h-10 w-full rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] pl-8 pr-3 text-xs text-[#e3e2da] placeholder-[#8e948d]/60 outline-none focus:border-[#9fc7b8] sm:h-9" />
+          </label>
+          <label>
+            <span className="sr-only">Filter by service</span>
+            <select aria-label="Filter by service" value={filters.serviceId} onChange={(event) => setFilters({ ...filters, serviceId: event.target.value })} disabled={servicesLoading} className="h-10 w-full rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-2.5 text-xs text-[#e3e2da] outline-none focus:border-[#9fc7b8] disabled:opacity-60 sm:h-9">
+              <option value="">{servicesLoading ? 'Loading services…' : 'All services'}</option>
+              {services.map((service) => <option key={service._id} value={service._id}>{service.name}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="sre-btn-secondary h-10 rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-4 text-xs font-medium text-[#e3e2da] sm:h-9">Search</button>
+        </form>
 
-      {loading ? (
-        <div className="flex min-h-56 items-center justify-center gap-2 font-mono text-xs text-[#8e948d]">
-          <LoaderCircle className="h-4 w-4 animate-spin text-[#9fc7b8]" />
-          Loading runbooks…
-        </div>
-      ) : !error && runbooks.length === 0 ? (
-        <div className="rounded-[var(--r-lg)] border border-dashed border-[var(--p-hairline)] bg-[#1f2725] px-6 py-14 text-center">
-          <BookOpen className="mx-auto h-7 w-7 text-[#8e948d]" />
-          <h2 className="mt-3 text-sm font-medium text-[#e3e2da]">No runbooks found</h2>
-          <p className="mt-1 text-xs text-[#8e948d]">Try another search or service filter.</p>
-          {isAdmin && services.length > 0 && <button type="button" onClick={() => setShowCreate(true)} className="mt-3 text-xs font-medium text-[#9fc7b8] underline underline-offset-2 hover:text-[#e3e2da]">Create a runbook</button>}
-        </div>
-      ) : !error && (
-        <section className="grid min-h-[520px] overflow-hidden rounded-[var(--r-lg)] border border-[var(--p-hairline)] bg-[#1f2725] lg:grid-cols-[280px_minmax(0,1fr)]">
-          <nav aria-label="Runbook results" className="border-b border-[var(--p-hairline)] lg:border-b-0 lg:border-r">
-            <div className="border-b border-[var(--p-hairline)] bg-[#161c1a] px-3.5 py-2.5">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#8e948d]">{runbooks.length} runbook{runbooks.length === 1 ? '' : 's'}</p>
-            </div>
-            <div className="max-h-[65vh] divide-y divide-[var(--p-hairline)] overflow-y-auto">
-              {runbooks.map((runbook) => (
-                <button key={runbook._id} type="button" onClick={() => setSelectedId(runbook._id)} className={`relative min-h-14 w-full px-3.5 py-3 text-left transition-colors ${selectedId === runbook._id ? 'bg-[#161c1a] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-[#9fc7b8]' : 'hover:bg-[#161c1a]/50'}`}>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className={`text-xs font-medium ${selectedId === runbook._id ? 'text-[#e3e2da]' : 'text-[#e3e2da]/85'}`}>{runbook.title}</span>
-                    <ChevronRight className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${selectedId === runbook._id ? 'text-[#9fc7b8]' : 'text-[#8e948d]'}`} />
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <p className="text-[11px] text-[#8e948d]">{serviceNames.get(runbook.serviceId) || 'Service'}</p>
-                    {runbook.severityScope && (
-                      <span className={`inline-flex items-center gap-1 rounded-[var(--r-sm)] border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${severityStyles[runbook.severityScope] || severityStyles.P4}`}>
-                        <ShieldAlert className="h-2.5 w-2.5" />{runbook.severityScope}
-                      </span>
-                    )}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </nav>
-
-          <article className="min-w-0 p-5">
-            {selectedRunbook ? (
-              <>
-                <div className="flex flex-col gap-3 border-b border-[var(--p-hairline)] pb-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-2 py-0.5 text-[11px] font-medium text-[#e3e2da]">
-                        {serviceNames.get(selectedRunbook.serviceId) || 'Service'}
-                      </span>
-                      {selectedRunbook.severityScope && (
-                        <span className={`rounded-[var(--r-sm)] border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${severityStyles[selectedRunbook.severityScope] || severityStyles.P4}`}>
-                          {selectedRunbook.severityScope}
+        {loading ? (
+          <div className="flex min-h-64 items-center justify-center gap-2 font-mono text-xs text-[#8e948d]">
+            <LoaderCircle className="h-4 w-4 animate-spin text-[#9fc7b8]" />
+            Loading runbooks…
+          </div>
+        ) : !error && runbooks.length === 0 ? (
+          <div className="px-6 py-16 text-center">
+            <BookOpen className="mx-auto h-7 w-7 text-[#8e948d]" />
+            <h2 className="mt-3 text-sm font-medium text-[#e3e2da]">No runbooks found</h2>
+            <p className="mt-1 text-xs text-[#8e948d]">Try another search or service filter.</p>
+            {isAdmin && services.length > 0 && <button type="button" onClick={() => setShowCreate(true)} className="mt-3 text-xs font-medium text-[#9fc7b8] underline underline-offset-2 hover:text-[#e3e2da]">Create a runbook</button>}
+          </div>
+        ) : !error && (
+          <div className="grid min-h-[540px] lg:grid-cols-[290px_minmax(0,1fr)]">
+            <nav aria-label="Runbook results" className="border-b border-[var(--p-hairline)] lg:border-b-0 lg:border-r">
+              <div className="max-h-[68vh] divide-y divide-[var(--p-hairline)] overflow-y-auto">
+                {runbooks.map((runbook) => (
+                  <button key={runbook._id} type="button" onClick={() => setSelectedId(runbook._id)} className={`relative min-h-14 w-full px-4 py-3.5 text-left transition-colors ${selectedId === runbook._id ? 'bg-[#161c1a] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-[#9fc7b8]' : 'hover:bg-[#161c1a]/50'}`}>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className={`text-[13px] font-medium ${selectedId === runbook._id ? 'text-[#e3e2da]' : 'text-[#e3e2da]/85'}`}>{runbook.title}</span>
+                      <ChevronRight className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${selectedId === runbook._id ? 'text-[#9fc7b8]' : 'text-[#8e948d]'}`} />
+                    </div>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <p className="font-mono text-[11px] text-[#8e948d]">{serviceNames.get(runbook.serviceId) || 'Service'}</p>
+                      {runbook.severityScope && (
+                        <span className={`inline-flex rounded-[var(--r-sm)] border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${severityStyles[runbook.severityScope] || severityStyles.P4}`}>
+                          {runbook.severityScope}
                         </span>
                       )}
                     </div>
-                    <h2 className="mt-2.5 text-base font-semibold text-[#e3e2da]">{selectedRunbook.title}</h2>
-                    {selectedRunbook.summary && <p className="mt-1.5 max-w-3xl text-xs leading-5 text-[#8e948d]">{selectedRunbook.summary}</p>}
-                    {selectedRunbook.tags?.length > 0 && <div className="mt-2.5 flex flex-wrap gap-1.5">{selectedRunbook.tags.map((tag) => <span key={tag} className="rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-2 py-0.5 font-mono text-[11px] text-[#8e948d]">{tag}</span>)}</div>}
+                  </button>
+                ))}
+              </div>
+            </nav>
+
+            <article className="min-w-0 divide-y divide-[var(--p-hairline)]">
+              {selectedRunbook ? (
+                <>
+                  <div className="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                        <span className="text-[#8e948d]">{serviceNames.get(selectedRunbook.serviceId) || 'Service'}</span>
+                        {selectedRunbook.severityScope && (
+                          <span className={`rounded-[var(--r-sm)] border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${severityStyles[selectedRunbook.severityScope] || severityStyles.P4}`}>
+                            {selectedRunbook.severityScope}
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="mt-2 text-lg font-medium text-[#e3e2da]">{selectedRunbook.title}</h2>
+                      {selectedRunbook.summary && <p className="mt-1.5 max-w-3xl text-sm leading-6 text-[#8e948d]">{selectedRunbook.summary}</p>}
+                      {selectedRunbook.tags?.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px] text-[#8e948d]">
+                          {selectedRunbook.tags.map((tag) => (
+                            <span key={tag} className="rounded-[var(--r-sm)] border border-[var(--p-hairline)] bg-[#161c1a] px-2 py-0.5">#{tag}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    {isAdmin && (
+                      <button type="button" onClick={handleDelete} disabled={deleting} className="sre-btn-secondary inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-[var(--r-sm)] border border-red-500/35 bg-[#161c1a] px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/10 disabled:opacity-50 sm:min-h-8">
+                        {deleting ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                        Delete
+                      </button>
+                    )}
                   </div>
-                  {isAdmin && <button type="button" onClick={handleDelete} disabled={deleting} className="sre-btn-secondary inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-[var(--r-sm)] border border-red-500/35 bg-[#161c1a] px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/10 disabled:opacity-50 sm:min-h-8">
-                    {deleting ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                    Delete
-                  </button>}
-                </div>
-                <div className="mt-4">
-                  <h3 className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#8e948d]">Response steps</h3>
-                  <pre className="mt-2.5 overflow-x-auto whitespace-pre-wrap rounded-[var(--r-md)] border border-[var(--p-hairline)] bg-[#161c1a] p-4 font-mono text-xs leading-6 text-[#e3e2da]">{selectedRunbook.steps}</pre>
-                </div>
-              </>
-            ) : (
-              <div className="flex h-full min-h-64 items-center justify-center text-xs text-[#8e948d]">Select a runbook to view its steps.</div>
-            )}
-          </article>
-        </section>
-      )}
+                  <div className="bg-[#161c1a]/60 px-6 py-5">
+                    <h3 className="mb-3 font-mono text-[11px] font-medium uppercase tracking-wider text-[#8e948d]">Procedure</h3>
+                    <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-[13px] leading-6 text-[#e3e2da]">{selectedRunbook.steps}</pre>
+                  </div>
+                </>
+              ) : (
+                <div className="flex h-full min-h-64 items-center justify-center text-xs text-[#8e948d]">Select a runbook to view its steps.</div>
+              )}
+            </article>
+          </div>
+        )}
+      </section>
 
       {showCreate && <RunbookModal services={services} onClose={() => setShowCreate(false)} onCreated={handleCreated} />}
     </div>
