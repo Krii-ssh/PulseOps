@@ -6,7 +6,7 @@ export default function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090b] font-mono text-xs text-zinc-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#161c1a] font-mono text-xs text-[#8e948d]">
         Verifying session...
       </div>
     );
