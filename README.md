@@ -200,8 +200,6 @@ npm run test:server
 
 ## Screenshots & Demo
 
-**Demo Walkthrough Video:** [Link to 2-minute demo](<ADD_DEMO_LINK_HERE>)
-
 | Screen | Capture |
 | --- | --- |
 | **Operations Overview** (`Simulate Alert`, `$facet` MTTR, Severity Matrix & Service Reliability) | ![Operations Overview](docs/screenshots/01-dashboard.png) |
